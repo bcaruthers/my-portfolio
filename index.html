@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bryant Caruthers — Builder</title>
+<meta name="description" content="Bryant Caruthers — Advanced Medical Support Assistant and self-taught builder. I ship small, useful tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- palette ---- */
+    --ink:        #1B1713;
+    --ink-soft:   #4A423A;
+    --paper:      #F6F0E4;
+    --paper-alt:  #ECE3D0;
+    --paper-line: #DDD0B4;
+    --sumi:       #12161B;
+    --indigo:     #223F58;
+    --indigo-deep:#131F2B;
+    --vermillion: #B23A24;
+    --vermillion-hi: #D2532F;
+    --gold:       #B08D57;
+    --sakura:     #F2A0AC;
+    --sakura-soft:#F8C9D0;
+    --jade:       #4E8B7C;
+    --bark:       #4A3226;
+    --frost-bg:   rgba(246,240,228,0.08);
+    --frost-brd:  rgba(246,240,228,0.22);
+
+    /* ---- type ---- */
+    --font-display: "Shippori Mincho", serif;
+    --font-body: "Zen Kaku Gothic New", sans-serif;
+    --fs-hero: clamp(2.85rem, 6vw + 1rem, 6.1rem);
+    --fs-h2:   clamp(2rem, 2.6vw + 1rem, 3rem);
+    --fs-h3:   clamp(1.15rem, 0.6vw + 1rem, 1.4rem);
+    --fs-lead: clamp(1.05rem, 0.6vw + 0.9rem, 1.3rem);
+    --fs-body: 1.0625rem;
+    --fs-small: 0.875rem;
+    --fs-tiny: 0.75rem;
+
+    /* ---- spacing scale ---- */
+    --sp-1: 0.5rem;
+    --sp-2: 1rem;
+    --sp-3: 1.5rem;
+    --sp-4: 2.25rem;
+    --sp-5: 3.5rem;
+    --sp-6: 5rem;
+    --sp-7: 7rem;
+    --sp-8: 9rem;
+
+    --radius: 18px;
+    --radius-sm: 10px;
+    --container: 1180px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:var(--fs-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:var(--font-display);
+    line-height:1.15;
+    margin:0;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  p{ margin:0; }
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; max-width:100%; }
+  .container{
+    max-width:var(--container);
+    margin-inline:auto;
+    padding-inline:clamp(1.25rem, 4vw, 3rem);
+  }
+  section{ scroll-margin-top: 84px; }
+  ::selection{ background:var(--vermillion); color:var(--paper); }
+
+  /* ================= SCROLL PROGRESS ================= */
+  .scroll-progress{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:3px;
+    z-index:200;
+    background:transparent;
+    transform-origin:0 50%;
+    pointer-events:none;
+  }
+  .scroll-progress::before{
+    content:"";
+    display:block;
+    width:100%; height:100%;
+    background:linear-gradient(90deg, var(--vermillion), var(--gold));
+    transform:scaleX(0);
+    transform-origin:0 50%;
+  }
+  @supports (animation-timeline: scroll()){
+    .scroll-progress::before{
+      animation:scroll-progress-fill auto linear;
+      animation-timeline:scroll(root);
+    }
+    @keyframes scroll-progress-fill{
+      from{ transform:scaleX(0); }
+      to{ transform:scaleX(1); }
+    }
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:.55em;
+    font-family:var(--font-body);
+    font-size:var(--fs-tiny);
+    font-weight:700;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;
+    height:1px;
+    background:currentColor;
+    opacity:.55;
+  }
+
+  /* ================= NAV ================= */
+  .nav{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(246,240,228,0.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--paper-line);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--sp-3);
+    padding-block:.9rem;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1.05rem;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .brand-mark{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:var(--indigo-deep);
+    color:var(--paper);
+    display:grid;
+    place-items:center;
+    flex:none;
+  }
+  .brand-mark svg{ width:16px; height:16px; }
+
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:clamp(1rem, 2.4vw, 2.1rem);
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding-inline:.25rem;
+  }
+  .nav-links::-webkit-scrollbar{ display:none; }
+  .nav-links a{
+    font-size:.92rem;
+    font-weight:500;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    padding-block:.25rem;
+    border-bottom:1px solid transparent;
+    transition:color .18s var(--ease), border-color .18s var(--ease);
+  }
+  .nav-links a:hover{ color:var(--vermillion); border-color:var(--vermillion); }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:.92rem;
+    padding:.8rem 1.5rem;
+    border-radius:999px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .22s var(--ease), box-shadow .22s var(--ease), background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+    white-space:nowrap;
+  }
+  .btn svg{ width:16px; height:16px; flex:none; }
+  .btn-primary{
+    position:relative;
+    background:var(--vermillion);
+    color:var(--paper);
+    box-shadow:0 8px 20px -8px rgba(178,58,36,.55);
+    overflow:hidden;
+  }
+  .btn-primary:hover{
+    background:var(--vermillion-hi);
+    transform:translateY(-2px);
+    box-shadow:0 12px 26px -8px rgba(178,58,36,.6);
+  }
+  .btn-primary::before{
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left:-60%;
+    width:40%;
+    background:linear-gradient(115deg, transparent, rgba(255,255,255,.45), transparent);
+    transform:skewX(-20deg) translateX(0);
+    opacity:0;
+    transition:opacity .2s var(--ease);
+  }
+  .btn-primary:hover::before{
+    opacity:1;
+    animation:btn-shine .9s var(--ease);
+  }
+  @keyframes btn-shine{
+    from{ transform:skewX(-20deg) translateX(0); }
+    to{ transform:skewX(-20deg) translateX(340%); }
+  }
+  .btn-primary .spark{
+    position:absolute;
+    width:7px; height:7px;
+    opacity:0;
+    background:var(--sakura-soft);
+    clip-path:polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    pointer-events:none;
+    transition:opacity .25s var(--ease), transform .45s var(--ease);
+  }
+  .btn-primary:hover .spark{ opacity:1; }
+  .btn-primary .spark-1{ top:18%; left:22%; transform:scale(0) rotate(0deg); }
+  .btn-primary:hover .spark-1{ transform:scale(1) rotate(45deg); }
+  .btn-primary .spark-2{ top:65%; left:78%; transform:scale(0) rotate(0deg); transition-delay:.06s; }
+  .btn-primary:hover .spark-2{ transform:scale(1) rotate(45deg); }
+  .nav .btn-primary{
+    animation:nav-btn-pulse 3.6s ease-in-out infinite;
+  }
+  @keyframes nav-btn-pulse{
+    0%, 100%{ box-shadow:0 8px 20px -8px rgba(178,58,36,.55); }
+    50%{ box-shadow:0 8px 26px -6px rgba(178,58,36,.85); }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .nav .btn-primary{ animation:none; }
+    .btn-primary:hover::before{ animation:none; opacity:0; }
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--paper);
+    border-color:var(--frost-brd);
+  }
+  .btn-ghost:hover{
+    background:var(--frost-bg);
+    transform:translateY(-2px);
+  }
+  .btn-outline{
+    background:transparent;
+    color:var(--ink);
+    border-color:var(--ink);
+  }
+  .btn-outline:hover{
+    background:var(--ink);
+    color:var(--paper);
+    transform:translateY(-2px);
+  }
+  .nav .btn-primary{ font-size:.85rem; padding:.7rem 1.25rem; flex:none; }
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(34,63,88,.55), transparent 60%),
+      linear-gradient(160deg, var(--sumi) 0%, var(--indigo-deep) 55%, #0f1a24 100%);
+    color:var(--paper);
+    padding-block:calc(var(--sp-7) + 60px) var(--sp-7);
+  }
+  .branch{
+    position:absolute;
+    top:0; right:0;
+    width:clamp(300px, 42vw, 560px);
+    z-index:0;
+    pointer-events:none;
+    filter:drop-shadow(0 14px 20px rgba(0,0,0,.3));
+  }
+  .branch svg{ width:100%; height:auto; display:block; }
+  .branch-sway{
+    transform-origin:100% 0%;
+    animation:branch-sway 9s ease-in-out infinite alternate;
+  }
+  @keyframes branch-sway{
+    from{ transform:rotate(-1.4deg); }
+    to{ transform:rotate(1.8deg); }
+  }
+  .mesh{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    z-index:0;
+    pointer-events:none;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(70px);
+    opacity:.62;
+    will-change:transform;
+  }
+  .blob-1{
+    width:520px; height:520px;
+    background:radial-gradient(circle at 35% 35%, var(--vermillion-hi), transparent 70%);
+    top:-140px; left:-100px;
+    animation:drift1 26s ease-in-out infinite alternate;
+  }
+  .blob-2{
+    width:460px; height:460px;
+    background:radial-gradient(circle at 60% 40%, #3E8FB0, transparent 70%);
+    top:10%; right:-120px;
+    opacity:.58;
+    animation:drift2 32s ease-in-out infinite alternate;
+  }
+  .blob-3{
+    width:600px; height:600px;
+    background:radial-gradient(circle at 50% 50%, var(--gold), transparent 72%);
+    bottom:-260px; left:20%;
+    opacity:.32;
+    animation:drift3 38s ease-in-out infinite alternate;
+  }
+  .blob-4{
+    width:420px; height:420px;
+    background:radial-gradient(circle at 45% 45%, var(--sakura), transparent 72%);
+    top:30%; left:38%;
+    opacity:.3;
+    animation:drift2 30s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift1{
+    from{ transform:translate(0,0) scale(1); }
+    to{ transform:translate(60px,50px) scale(1.12); }
+  }
+  @keyframes drift2{
+    from{ transform:translate(0,0) scale(1); }
+    to{ transform:translate(-50px,40px) scale(1.08); }
+  }
+  @keyframes drift3{
+    from{ transform:translate(0,0) scale(1); opacity:.22; }
+    to{ transform:translate(30px,-40px) scale(1.15); opacity:.34; }
+  }
+  .petal{
+    position:absolute;
+    top:0;
+    left:var(--x);
+    width:var(--size);
+    height:var(--size);
+    color:var(--sakura);
+    opacity:0;
+    animation:sakura-fall var(--dur) ease-in-out var(--delay) infinite;
+  }
+  @keyframes sakura-fall{
+    0%{ transform:translate(0,-6vh) rotate(-10deg); opacity:0; }
+    6%{ opacity:.9; }
+    22%{ transform:translate(calc(var(--dx) * 0.3 + 10px), 16vh) rotate(55deg); }
+    45%{ transform:translate(calc(var(--dx) * 0.5 - 14px), 36vh) rotate(140deg); }
+    68%{ transform:translate(calc(var(--dx) * 0.8 + 12px), 58vh) rotate(215deg); }
+    88%{ transform:translate(calc(var(--dx) * 1.05 - 6px), 80vh) rotate(295deg); opacity:.85; }
+    100%{ transform:translate(calc(var(--dx) * 1.2), 96vh) rotate(360deg); opacity:0; }
+  }
+  .kanji-mark{
+    position:absolute;
+    right:clamp(-1rem, 4vw, 4rem);
+    top:50%;
+    transform:translateY(-50%);
+    font-family:var(--font-display);
+    font-size:clamp(9rem, 22vw, 20rem);
+    line-height:1;
+    color:var(--paper);
+    opacity:.05;
+    user-select:none;
+    z-index:0;
+  }
+
+  .hero-inner{
+    position:relative;
+    z-index:1;
+    display:grid;
+    gap:var(--sp-5);
+  }
+  .hero-eyebrow{ color:var(--gold); margin-top:var(--sp-4); }
+  .hero-glass{
+    margin-top:var(--sp-4);
+    background:var(--frost-bg);
+    border:1px solid var(--frost-brd);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border-radius:var(--radius);
+    padding:clamp(1.75rem, 4vw, 3rem);
+    max-width:760px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.55);
+  }
+  .hero-title{
+    font-size:var(--fs-hero);
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+  .hero-title em{
+    font-style:normal;
+    color:var(--vermillion-hi);
+  }
+  .swash-word{
+    position:relative;
+    display:inline-block;
+  }
+  .swash{
+    position:absolute;
+    left:-2%;
+    bottom:-0.12em;
+    width:104%;
+    height:0.4em;
+    overflow:visible;
+    pointer-events:none;
+  }
+  .swash path{
+    stroke-dasharray:1;
+    stroke-dashoffset:0;
+  }
+  html.js .swash path{
+    stroke-dashoffset:1;
+    animation:swash-draw .9s ease-out .7s forwards;
+  }
+  @keyframes swash-draw{
+    to{ stroke-dashoffset:0; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    html.js .swash path{ stroke-dashoffset:0; animation:none; }
+  }
+  .hero-role{
+    margin-top:var(--sp-2);
+    font-size:var(--fs-lead);
+    color:#D8CFC1;
+    font-weight:400;
+    max-width:52ch;
+  }
+  .hero-tagline{
+    margin-top:var(--sp-3);
+    display:inline-flex;
+    align-items:baseline;
+    gap:.6rem;
+    font-size:var(--fs-small);
+    color:var(--gold);
+    border-top:1px solid rgba(246,240,228,.18);
+    padding-top:var(--sp-2);
+  }
+  .hero-tagline b{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1.05rem;
+    color:var(--paper);
+  }
+  .hero-actions{
+    margin-top:var(--sp-4);
+    display:flex;
+    flex-wrap:wrap;
+    gap:1rem;
+  }
+
+  /* ================= reveal ================= */
+  .reveal{ opacity:1; transform:none; }
+  html.js .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  html.js .reveal.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion:reduce){
+    html.js .reveal{ opacity:1; transform:none; transition:none; }
+    .blob{ animation:none; }
+    .petal{ display:none; }
+    .branch-sway{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ================= STATS BAND ================= */
+  .stats-band{
+    background:var(--paper);
+    border-bottom:1px solid var(--paper-line);
+    padding-block:var(--sp-5);
+  }
+  .stats-grid{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .stat{
+    flex:1 1 160px;
+    text-align:center;
+    padding-inline:var(--sp-4);
+    border-left:1px solid var(--paper-line);
+  }
+  .stat:first-child{ border-left:none; }
+  .stat-num{
+    display:block;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(2.25rem, 1.2vw + 2rem, 3.25rem);
+    color:var(--vermillion);
+    line-height:1;
+  }
+  .stat-label{
+    display:block;
+    margin-top:.5rem;
+    font-size:var(--fs-tiny);
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  @media (max-width:640px){
+    .stat{ border-left:none; border-top:1px solid var(--paper-line); flex:1 1 100%; padding-block:var(--sp-2); }
+    .stat:first-child{ border-top:none; }
+  }
+
+  /* ================= SECTION HEADERS ================= */
+  .section{ padding-block:var(--sp-7); }
+  .section-alt{ background:var(--paper-alt); border-block:1px solid var(--paper-line); }
+  .section-head{
+    max-width:640px;
+    margin-bottom:var(--sp-5);
+  }
+  .section-head .eyebrow{ color:var(--vermillion); }
+  .section-head h2{ margin-top:var(--sp-2); }
+  .section-head p{
+    margin-top:var(--sp-2);
+    color:var(--ink-soft);
+    font-size:var(--fs-lead);
+  }
+
+  /* ================= PROJECTS ================= */
+  .work-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px,1fr));
+    gap:var(--sp-4);
+  }
+  .card{
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+  }
+  .card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 26px 44px -22px rgba(27,23,19,.28);
+    border-color:transparent;
+  }
+  .card-art{
+    position:relative;
+    aspect-ratio:4/3;
+    display:grid;
+    place-items:center;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(246,240,228,.06) 0 2px, transparent 2px 18px);
+    background-color:var(--indigo-deep);
+  }
+  .card-art.art-2{ background-color:var(--vermillion); }
+  .card-art.art-3{ background-color:#3C5544; }
+  .card-art svg{ width:25%; height:25%; color:rgba(246,240,228,.9); }
+  .card-status{
+    position:absolute;
+    top:.9rem; left:.9rem;
+    font-size:var(--fs-tiny);
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--sumi);
+    background:var(--paper);
+    padding:.3rem .65rem;
+    border-radius:999px;
+  }
+  .card-body{
+    padding:var(--sp-3) var(--sp-3) var(--sp-4);
+    display:flex;
+    flex-direction:column;
+    gap:.65rem;
+    flex:1;
+  }
+  .card-body h3{ font-size:var(--fs-h3); }
+  .card-jp{
+    font-size:var(--fs-tiny);
+    letter-spacing:.08em;
+    color:var(--gold);
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  .card-body p{
+    color:var(--ink-soft);
+    font-size:.95rem;
+    flex:1;
+  }
+  .card-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.4rem;
+    margin-top:.25rem;
+  }
+  .card-tags span{
+    font-size:var(--fs-tiny);
+    background:var(--paper-alt);
+    border:1px solid var(--paper-line);
+    padding:.25rem .55rem;
+    border-radius:999px;
+    color:var(--ink-soft);
+  }
+  .card-link{
+    margin-top:.5rem;
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    font-weight:700;
+    font-size:.9rem;
+    color:var(--vermillion);
+  }
+  .card-link svg{ width:15px; height:15px; transition:transform .2s var(--ease); }
+  .card:hover .card-link svg{ transform:translate(2px,-2px); }
+  .card-featured{ animation:card-breathe 5s ease-in-out infinite; }
+  .card-featured:hover{ animation-play-state:paused; }
+  @keyframes card-breathe{
+    0%, 100%{ box-shadow:0 0 0 0 rgba(178,58,36,0); transform:translateY(0); }
+    50%{ box-shadow:0 18px 34px -20px rgba(178,58,36,.35); transform:translateY(-3px); }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card-featured{ animation:none; }
+  }
+
+  /* ================= RIGHT NOW BAND ================= */
+  .now-band{
+    background:linear-gradient(120deg, var(--vermillion), #9A3320);
+    color:var(--paper);
+    padding-block:var(--sp-4);
+  }
+  .now-inner{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--sp-3);
+  }
+  .now-inner .eyebrow{ color:var(--sakura-soft); }
+  .now-text{
+    font-family:var(--font-display);
+    font-size:clamp(1.15rem, 1vw + 1rem, 1.55rem);
+    font-weight:600;
+    max-width:58ch;
+    line-height:1.35;
+  }
+  .now-text strong{ color:var(--sakura-soft); }
+  .now-band .btn-outline{
+    color:var(--paper);
+    border-color:rgba(246,240,228,.5);
+    flex:none;
+  }
+  .now-band .btn-outline:hover{
+    background:var(--paper);
+    color:var(--vermillion);
+  }
+
+  /* ================= ABOUT ================= */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:var(--sp-6);
+    align-items:start;
+  }
+  .about-copy p{ color:var(--ink-soft); font-size:var(--fs-lead); }
+  .about-copy p + p{ margin-top:var(--sp-3); }
+  .about-copy strong{ color:var(--ink); }
+  .facts{
+    display:grid;
+    gap:1px;
+    background:var(--paper-line);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .fact{
+    background:var(--paper);
+    padding:var(--sp-3);
+    display:flex;
+    gap:var(--sp-2);
+    align-items:flex-start;
+  }
+  .fact svg{ width:20px; height:20px; flex:none; color:var(--vermillion); margin-top:.15rem; }
+  .fact h4{
+    margin:0 0 .2rem;
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:.92rem;
+  }
+  .fact p{ color:var(--ink-soft); font-size:.88rem; }
+
+  /* ================= HOW IT WORKS ================= */
+  .how-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:var(--sp-4);
+  }
+  .how-step{
+    text-align:center;
+    padding:var(--sp-4) var(--sp-3);
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+  }
+  .how-icon{
+    width:56px; height:56px;
+    border-radius:50%;
+    background:var(--paper-alt);
+    display:grid;
+    place-items:center;
+    margin-inline:auto;
+    color:var(--vermillion);
+    animation:icon-bob 3.4s ease-in-out infinite;
+  }
+  .how-icon svg{ width:24px; height:24px; }
+  .how-step:nth-child(2) .how-icon{ animation-delay:.3s; }
+  .how-step:nth-child(3) .how-icon{ animation-delay:.6s; }
+  @keyframes icon-bob{
+    0%, 100%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+  }
+  .how-num{
+    display:block;
+    margin-top:var(--sp-2);
+    font-family:var(--font-display);
+    font-weight:800;
+    color:var(--gold);
+    font-size:.8rem;
+    letter-spacing:.14em;
+  }
+  .how-step h3{ margin-top:.35rem; font-size:1.1rem; }
+  .how-step p{ margin-top:.5rem; color:var(--ink-soft); font-size:.92rem; }
+  .reassure-list{
+    display:grid;
+    gap:.9rem;
+    margin-top:var(--sp-5);
+    max-width:560px;
+    margin-inline:auto;
+  }
+  .reassure-item{
+    display:flex;
+    align-items:flex-start;
+    gap:.75rem;
+    font-size:1rem;
+    color:var(--ink-soft);
+  }
+  .reassure-check{ width:22px; height:22px; flex:none; color:var(--vermillion); margin-top:.1rem; }
+  .reassure-check path{ stroke-dasharray:1; stroke-dashoffset:0; }
+  html.js .reveal .reassure-check path{ stroke-dashoffset:1; }
+  html.js .reveal.in .reassure-check path{ animation:check-draw .5s ease-out .1s forwards; }
+  @keyframes check-draw{ to{ stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion:reduce){
+    .how-icon{ animation:none; }
+    html.js .reveal .reassure-check path{ stroke-dashoffset:0; }
+    html.js .reveal.in .reassure-check path{ animation:none; }
+  }
+
+  /* ================= FAQ ================= */
+  .faq-list{
+    display:grid;
+    gap:1px;
+    background:var(--paper-line);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .faq-item{ background:var(--paper); }
+  .faq-item summary{
+    cursor:pointer;
+    padding:var(--sp-3);
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:1.02rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    list-style:none;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{
+    content:"";
+    width:9px; height:9px;
+    border-right:2px solid var(--vermillion);
+    border-bottom:2px solid var(--vermillion);
+    transform:rotate(45deg);
+    transition:transform .25s var(--ease);
+    flex:none;
+  }
+  .faq-item[open] summary::after{ transform:rotate(-135deg); }
+  .faq-item p{ padding:0 var(--sp-3) var(--sp-3); color:var(--ink-soft); font-size:.95rem; max-width:65ch; }
+
+  /* ================= CONTACT ================= */
+  .contact{
+    background:linear-gradient(160deg, var(--sumi), var(--indigo-deep));
+    color:var(--paper);
+    position:relative;
+    overflow:hidden;
+  }
+  .contact .kanji-mark{ opacity:.06; }
+  .contact-inner{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    max-width:640px;
+    margin-inline:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:var(--sp-3);
+  }
+  .contact-inner .eyebrow{ color:var(--gold); }
+  .contact-inner h2{ color:var(--paper); }
+  .contact-inner p{ color:#D8CFC1; font-size:var(--fs-lead); }
+  /* ================= STICKY BAR + NUDGE ================= */
+  body{ padding-bottom:76px; }
+  .sticky-bar{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    z-index:150;
+    background:rgba(18,22,27,.92);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    color:var(--paper);
+    border-top:1px solid rgba(246,240,228,.14);
+    padding:.85rem clamp(1.25rem, 4vw, 3rem);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:1rem;
+    flex-wrap:wrap;
+  }
+  .sticky-bar p{ font-size:.92rem; margin:0; }
+  .sticky-bar .btn{ flex:none; }
+  @media (max-width:560px){
+    .sticky-bar p{ display:none; }
+  }
+  .nudge{
+    position:fixed;
+    right:1.1rem;
+    bottom:calc(76px + 1rem);
+    z-index:140;
+    width:280px;
+    max-width:calc(100vw - 2.2rem);
+    background:var(--paper);
+    border:1px solid var(--paper-line);
+    border-radius:var(--radius-sm);
+    box-shadow:0 20px 40px -18px rgba(27,23,19,.4);
+    padding:var(--sp-3);
+    transform:translateY(140%);
+    opacity:0;
+    transition:transform .5s var(--ease), opacity .5s var(--ease);
+    pointer-events:none;
+  }
+  .nudge.show{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+  }
+  .nudge-close{
+    position:absolute;
+    top:.5rem; right:.5rem;
+    width:24px; height:24px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    color:var(--ink-soft);
+    cursor:pointer;
+    background:transparent;
+    border:none;
+    padding:0;
+  }
+  .nudge-close:hover{ background:var(--paper-alt); }
+  .nudge h4{
+    font-family:var(--font-display);
+    font-size:1.05rem;
+    margin:0;
+    padding-right:1.4rem;
+  }
+  .nudge p{ font-size:.88rem; color:var(--ink-soft); margin-top:.4rem; }
+  .nudge .btn{ margin-top:.75rem; width:100%; justify-content:center; font-size:.85rem; padding:.6rem 1rem; }
+  @media (prefers-reduced-motion:reduce){
+    .nudge{ transition:opacity .3s ease; }
+  }
+
+  /* ================= FOOTER ================= */
+  footer{
+    padding-block:var(--sp-4);
+    background:var(--paper-alt);
+    border-top:1px solid var(--paper-line);
+  }
+  .footer-inner{
+    display:flex;
+    flex-wrap:wrap;
+    gap:var(--sp-2);
+    align-items:center;
+    justify-content:space-between;
+    font-size:var(--fs-small);
+    color:var(--ink-soft);
+  }
+  .footer-mark{ font-family:var(--font-display); color:var(--ink); font-weight:600; }
+
+  @media (max-width:860px){
+    .about-grid{ grid-template-columns:1fr; gap:var(--sp-4); }
+    .hero{ padding-block:calc(var(--sp-6) + 40px) var(--sp-6); }
+    .section{ padding-block:var(--sp-6); }
+    .now-inner{ justify-content:center; text-align:center; }
+  }
+  @media (max-width:560px){
+    .nav .btn-primary span{ display:none; }
+    .nav .btn-primary{ padding:.7rem .85rem; }
+    .hero-actions .btn{ width:100%; justify-content:center; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sakura" viewBox="0 0 32 32">
+    <g fill="currentColor">
+      <g transform="rotate(0 16 16)"><path d="M16 16C12 14.2 10.3 9.8 12.4 6.1 13.7 3.8 18.3 3.8 19.6 6.1 21.7 9.8 20 14.2 16 16Z"/></g>
+      <g transform="rotate(72 16 16)"><path d="M16 16C12 14.2 10.3 9.8 12.4 6.1 13.7 3.8 18.3 3.8 19.6 6.1 21.7 9.8 20 14.2 16 16Z"/></g>
+      <g transform="rotate(144 16 16)"><path d="M16 16C12 14.2 10.3 9.8 12.4 6.1 13.7 3.8 18.3 3.8 19.6 6.1 21.7 9.8 20 14.2 16 16Z"/></g>
+      <g transform="rotate(216 16 16)"><path d="M16 16C12 14.2 10.3 9.8 12.4 6.1 13.7 3.8 18.3 3.8 19.6 6.1 21.7 9.8 20 14.2 16 16Z"/></g>
+      <g transform="rotate(288 16 16)"><path d="M16 16C12 14.2 10.3 9.8 12.4 6.1 13.7 3.8 18.3 3.8 19.6 6.1 21.7 9.8 20 14.2 16 16Z"/></g>
+    </g>
+    <circle cx="16" cy="16" r="1.8" fill="var(--gold)"/>
+  </symbol>
+</svg>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32"><use href="#sakura"/></svg>
+      </span>
+      Bryant Caruthers
+    </a>
+    <div class="nav-links">
+      <a href="#top">Home</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a class="btn btn-primary" href="#contact">
+      <span class="spark spark-1"></span><span class="spark spark-2"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+      <span>Get in touch</span>
+    </a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="mesh" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <svg class="petal" style="--x:56%; --size:18px; --dur:20s; --delay:0s;  --dx:-90px;"  viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:64%; --size:14px; --dur:16s; --delay:2.5s; --dx:-130px;" viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:72%; --size:22px; --dur:25s; --delay:5s;  --dx:-70px;"  viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:80%; --size:16px; --dur:18s; --delay:1s;  --dx:-150px;" viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:87%; --size:20px; --dur:23s; --delay:8s;  --dx:-100px;"  viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:93%; --size:13px; --dur:15s; --delay:4s;  --dx:-60px;" viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:68%; --size:15px; --dur:21s; --delay:11s; --dx:-110px;" viewBox="0 0 32 32"><use href="#sakura"/></svg>
+    <svg class="petal" style="--x:95%; --size:17px; --dur:19s; --delay:6.5s; --dx:-80px;" viewBox="0 0 32 32"><use href="#sakura"/></svg>
+  </div>
+  <div class="branch" aria-hidden="true">
+    <svg viewBox="0 0 420 320" preserveAspectRatio="xMidYMin meet">
+      <g class="branch-sway">
+        <path d="M410,4 C360,30 330,55 300,90 C270,128 250,150 205,175 C175,192 155,200 128,220" fill="none" stroke="var(--bark)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M330,60 C305,78 285,90 260,100" fill="none" stroke="var(--bark)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M270,110 C245,122 225,128 200,128" fill="none" stroke="var(--bark)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M235,150 C210,160 190,168 165,178 C142,187 120,196 98,210" fill="none" stroke="var(--bark)" stroke-width="3" stroke-linecap="round"/>
+        <g color="var(--sakura)">
+          <use href="#sakura" x="384" y="0"  width="26" height="26"/>
+          <use href="#sakura" x="340" y="18" width="18" height="18"/>
+          <use href="#sakura" x="315" y="46" width="22" height="22"/>
+          <use href="#sakura" x="278" y="72" width="16" height="16"/>
+          <use href="#sakura" x="252" y="92" width="24" height="24"/>
+          <use href="#sakura" x="222" y="108" width="17" height="17"/>
+          <use href="#sakura" x="196" y="122" width="21" height="21"/>
+          <use href="#sakura" x="170" y="168" width="19" height="19"/>
+          <use href="#sakura" x="150" y="182" width="15" height="15"/>
+          <use href="#sakura" x="118" y="200" width="18" height="18"/>
+          <use href="#sakura" x="86"  y="196" width="16" height="16"/>
+        </g>
+        <g color="var(--sakura-soft)">
+          <use href="#sakura" x="360" y="34" width="14" height="14"/>
+          <use href="#sakura" x="296" y="86" width="13" height="13"/>
+          <use href="#sakura" x="238" y="132" width="14" height="14"/>
+          <use href="#sakura" x="104" y="212" width="13" height="13"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <span class="kanji-mark" aria-hidden="true">誠</span>
+
+  <div class="container hero-inner">
+    <span class="eyebrow hero-eyebrow reveal">Advanced Medical Support Assistant · Boise VA</span>
+
+    <div class="hero-glass reveal">
+      <h1 class="hero-title">Bryant Caruthers<br><em>builds things, then <span class="swash-word">ships<svg class="swash" viewBox="0 0 160 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 20 4, 35 18, 55 9 C 75 1, 92 17, 112 8 C 128 2, 142 13, 156 7" pathLength="1" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" fill="none"/></svg></span> them.</em></h1>
+      <p class="hero-role">Combat engineer, aviation ordnance, emergency dispatcher, VA medical support — now teaching myself to build software. I make small, useful tools and put them in front of real people fast.</p>
+      <div class="hero-tagline">
+        <svg viewBox="0 0 32 32" style="width:16px;height:16px;color:var(--sakura);flex:none;"><use href="#sakura"/></svg>
+        <b>一歩一歩</b>
+        <span>— ippo ippo, "one step at a time"</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#work">
+          <span class="spark spark-1"></span><span class="spark spark-2"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          <span>See the work</span>
+        </a>
+        <a class="btn btn-ghost" href="#contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+          Get in touch
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="stats-band" aria-label="By the numbers">
+  <div class="container stats-grid">
+    <div class="stat reveal">
+      <span class="stat-num" data-count-target="20" data-count-suffix="+">20+</span>
+      <span class="stat-label">Years of public service</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-num" data-count-target="4" data-count-suffix="">4</span>
+      <span class="stat-label">Careers, one thread</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-num" data-count-target="1" data-count-suffix="">1</span>
+      <span class="stat-label">Tool shipped, live</span>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="section" id="work">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Selected work</span>
+        <h2>Three things I've built.</h2>
+        <p>No portfolio filler — every project here is either live, in progress, or a working sketch. Status labeled, honestly.</p>
+      </div>
+
+      <div class="work-grid">
+        <article class="card card-featured reveal">
+          <div class="card-art">
+            <span class="card-status">Live</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13"/><path d="M8 8h8M8 11.5h5"/></svg>
+          </div>
+          <div class="card-body">
+            <span class="card-jp">読む — Yomu</span>
+            <h3>Japanese Immersion Reader</h3>
+            <p>Paste any Japanese text, double-click a word or phrase, get an instant reading and meaning pulled live from Jisho — plus a running history of every word you've looked up this session.</p>
+            <div class="card-tags"><span>Vanilla JS</span><span>Jisho API</span><span>Shipped V1</span></div>
+            <span class="card-link">View project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-art art-2">
+            <span class="card-status">In progress</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
+          </div>
+          <div class="card-body">
+            <span class="card-jp">待つ — Matsu</span>
+            <h3>Clinic Intake Tracker</h3>
+            <p>A stripped-down queue and wait-time board for a small clinic front desk — built from watching the flow at the dental clinic every day and figuring out where the friction actually is.</p>
+            <div class="card-tags"><span>Front desk ops</span><span>Local-first</span><span>Building now</span></div>
+            <span class="card-link">Follow progress <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-art art-3">
+            <span class="card-status">Concept</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>
+          </div>
+          <div class="card-body">
+            <span class="card-jp">照準 — Shoujun</span>
+            <h3>Stinger Log</h3>
+            <p>A field-ready qualification and range-log tool, sketched from four years of tracking gunnery quals the hard way — on paper, under time pressure, with no room for a bad form.</p>
+            <div class="card-tags"><span>Military UX</span><span>Offline-first</span><span>Early sketch</span></div>
+            <span class="card-link">Read the notes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="now-band">
+    <div class="container now-inner">
+      <div class="reveal">
+        <span class="eyebrow">Right now</span>
+        <p class="now-text" style="margin-top:.4rem">Shipping <strong>Yomu v2</strong>, open to feedback on it, and always up for a conversation about the <strong>medical-to-software pivot</strong>.</p>
+      </div>
+      <a class="btn btn-outline reveal" href="#contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+        Say hello
+      </a>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="about">
+    <div class="container about-grid">
+      <div class="about-copy reveal">
+        <span class="eyebrow" style="color:var(--vermillion)">About</span>
+        <h2 style="margin-top:var(--sp-2)">Four years a Marine, four a sailor, and a decade of showing up for people in crisis.</h2>
+        <p style="margin-top:var(--sp-3)">I spent four years as a <strong>combat engineer in the USMC</strong> and four more as a <strong>Navy aviation ordnanceman and Stinger missile gunner</strong>. After that I ran the radio for the <strong>State of Idaho as an Emergency Communications Officer</strong>. Today I'm an <strong>Advanced Medical Support Assistant at the Boise VA</strong> dental clinic — still the person who keeps things moving when it matters.</p>
+        <p>None of that is software. I'm teaching myself to build anyway, the same way I learned everything else useful: by doing the rep, not by reading about it. Every project on this page exists because I needed it, built it, and put it in front of someone.</p>
+        <p>Married, three dogs — <strong>Tippet, Winston, and Diz</strong> — one cat, <strong>Raiden</strong> — and a running list of small tools I haven't built yet.</p>
+      </div>
+
+      <div class="facts reveal">
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 7v5c0 5 4 8.5 9 9 5-.5 9-4 9-9V7z"/></svg>
+          <div><h4>USMC · Combat Engineer</h4><p>4 years, hands-on problem solving under pressure.</p></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 6v6c0 5.4 3.6 9 8 10 4.4-1 8-4.6 8-10V6z"/><path d="M12 8v6M9 11h6"/></svg>
+          <div><h4>US Navy · Ordnance / Stinger Gunner</h4><p>4 years, precision work with zero margin for error.</p></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 18.5s7-4.35 7-9.5A4.5 4.5 0 0 0 12 6.2 4.5 4.5 0 0 0 5 9c0 5.15 7 9.5 7 9.5Z"/></svg>
+          <div><h4>State of Idaho · Emergency Comms</h4><p>Dispatch under crisis, every shift.</p></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-2a4 4 0 0 1 4-4h3M17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M14 21v-1.5a3.5 3.5 0 0 1 3.5-3.5h.5a3 3 0 0 1 3 3V21"/></svg>
+          <div><h4>Boise VA · Dental Clinic</h4><p>Advanced Medical Support Assistant, today.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>What reaching out actually looks like.</h2>
+        <p>No funnel, no sales call. Three honest steps.</p>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-step reveal">
+          <div class="how-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></div>
+          <span class="how-num">01</span>
+          <h3>You reach out</h3>
+          <p>Email, no form. Tell me what you're building or what you're stuck on.</p>
+        </div>
+        <div class="how-step reveal">
+          <div class="how-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <span class="how-num">02</span>
+          <h3>We talk shop</h3>
+          <p>No pitch, no pressure — just a real conversation about the problem.</p>
+        </div>
+        <div class="how-step reveal">
+          <div class="how-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5 5.5-5.5"/></svg></div>
+          <span class="how-num">03</span>
+          <h3>I follow through</h3>
+          <p>If it's a fit, I show up. If it's not, I'll tell you that too.</p>
+        </div>
+      </div>
+
+      <div class="reassure-list">
+        <div class="reassure-item reveal">
+          <svg class="reassure-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path pathLength="1" d="M4 12.5 9.5 18 20 6"/></svg>
+          <span>I read and answer every message myself.</span>
+        </div>
+        <div class="reassure-item reveal">
+          <svg class="reassure-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path pathLength="1" d="M4 12.5 9.5 18 20 6"/></svg>
+          <span>No obligation, no sales pitch, no follow-up spam.</span>
+        </div>
+        <div class="reassure-item reveal">
+          <svg class="reassure-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path pathLength="1" d="M4 12.5 9.5 18 20 6"/></svg>
+          <span>Honest about what I do and don't know yet.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="faq">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions people actually ask.</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary>Do you have real development experience?</summary>
+          <p>I went through a coding bootcamp with Vets Who Code, where I picked up HTML, CSS, JavaScript, SQL, and React. Yomu is my first shipped tool outside that program — I ship, iterate, and learn fast.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>What's next for Yomu?</summary>
+          <p>V2 adds saved word lists and example sentences. It's a nights-and-weekends project I use myself, so it keeps moving.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact">
+    <span class="kanji-mark" aria-hidden="true" style="left:clamp(-1rem,4vw,4rem); right:auto;">縁</span>
+    <div class="container contact-inner reveal">
+      <span class="eyebrow">Get in touch</span>
+      <h2>Have a small, useful problem?<br>Let's talk about it.</h2>
+      <p>I answer every message myself. No forms, no gatekeeping — just tell me what you're working on.</p>
+      <a class="btn btn-primary" href="mailto:bryant.caruthers@icloud.com" style="margin-top:var(--sp-2)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+        <span>Email me</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span class="footer-mark">誠 Bryant Caruthers</span>
+    <span>Built one step at a time · 2026</span>
+  </div>
+</footer>
+
+<div class="sticky-bar">
+  <p>Say hello — I answer every message myself.</p>
+  <a class="btn btn-primary" href="mailto:bryant.caruthers@icloud.com">
+    <span class="spark spark-1"></span><span class="spark spark-2"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
+    <span>Get in touch</span>
+  </a>
+</div>
+
+<div class="nudge" role="dialog" aria-label="Still deciding">
+  <button class="nudge-close" type="button" aria-label="Dismiss">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 5l14 14M19 5 5 19"/></svg>
+  </button>
+  <h4>Still deciding?</h4>
+  <p>No pressure — a quick hello costs nothing, and I'd genuinely like to hear what you're working on.</p>
+  <a class="btn btn-primary" href="mailto:bryant.caruthers@icloud.com">
+    <span class="spark spark-1"></span><span class="spark spark-2"></span>
+    <span>Say hello</span>
+  </a>
+</div>
+
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold:0.15, rootMargin:'0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(function(el, i){
+    el.style.transitionDelay = (Math.min(i%4,4) * 70) + 'ms';
+    io.observe(el);
+  });
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var counters = document.querySelectorAll('.stat-num[data-count-target]');
+  if(counters.length){
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting) return;
+        cio.unobserve(entry.target);
+        var el = entry.target;
+        var target = parseFloat(el.getAttribute('data-count-target'));
+        var suffix = el.getAttribute('data-count-suffix') || '';
+        if(reduceMotion || !target){ el.textContent = target + suffix; return; }
+        var start = null;
+        var duration = 1100;
+        function step(ts){
+          if(!start) start = ts;
+          var p = Math.min((ts - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if(p < 1) requestAnimationFrame(step);
+          else el.textContent = target + suffix;
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold:0.5 });
+    counters.forEach(function(el){ cio.observe(el); });
+  }
+
+  var nudge = document.querySelector('.nudge');
+  if(nudge){
+    var closeBtn = nudge.querySelector('.nudge-close');
+    var dismissed = false;
+    try{ dismissed = sessionStorage.getItem('nudgeDismissed') === '1'; }catch(e){}
+    if(!dismissed){
+      var trigger = document.getElementById('about');
+      if(trigger){
+        var nio = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if(entry.isIntersecting){
+              nudge.classList.add('show');
+              nio.disconnect();
+            }
+          });
+        }, { threshold:0.2 });
+        nio.observe(trigger);
+      }
+    }
+    if(closeBtn){
+      closeBtn.addEventListener('click', function(){
+        nudge.classList.remove('show');
+        try{ sessionStorage.setItem('nudgeDismissed','1'); }catch(e){}
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
